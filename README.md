@@ -15,6 +15,7 @@ HTML reports are not stored in the repository. Generate them from the `.R` files
 | 5 | Sensitivity of normality tests | `tasks/Barcak_zadanie_5.R` |
 | 6 | Parametric, nonparametric and permutation tests | `tasks/Barcak_zadanie_6.R` |
 | 7 | Correlation measures from linear to parabolic dependence | `tasks/Barcak_zadanie_7.R` |
+| 8 | Regression model, residuals and influential points | `tasks/Barcak_zadanie_8.R` |
 
 The assignment texts are in `tasks/ZadanieN.pdf`.
 
@@ -41,6 +42,8 @@ The assignment scripts use these packages from CRAN:
 install.packages(c(
   "readxl", "palmerpenguins", "mice", "psych", "moments", "DescTools",
   "Rmisc", "EnvStats", "RColorBrewer", "ggpubr", "rstatix", "nortest",
-  "tseries", "perm", "ggplot2", "energy", "minerva"
+  "tseries", "perm", "ggplot2", "energy", "minerva", "corrplot", "car",
+  "mctest", "leaps", "performance", "see", "ggfortify", "randtests", "MASS",
+  "lmtest", "sandwich", "olsrr"
 ))
 ```
