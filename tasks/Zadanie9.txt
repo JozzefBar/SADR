@@ -1,0 +1,9 @@
+Zadanie: Predikcia odchodu zákazníkov (Customer Churn) pomocou logistickej regresie
+
+Načítanie dát priamo z GitHubu
+
+url <- "https://githubusercontent.com"
+df <- read.csv(url, stringsAsFactors = TRUE)
+
+Určte  model binárnej logistickej regresie na predikciu odchodu zákazníkov telekomunikačného operátora (cieľová premenná Churn).
+Interpretujte kľúčové faktory vplývajúce na odchod zákazníkov  a formulujte stručné odporúčanie pre prax. 
