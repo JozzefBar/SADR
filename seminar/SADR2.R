@@ -9,6 +9,7 @@ library(readxl)
 data <- readxl::read_xlsx("data/data_vyuka.xlsx")
 str(data)
 head(data)
+View(data)
 
 # chybajuce data
 # kniznice: mice, Amelia
@@ -42,7 +43,7 @@ library(pastecs)
 library(moments)
 library(mosaic)
 library(ie2misc) # MAD
-library(modest) # modus
+library(modeest) # modus
 library(statip)
 
 # charakteristiky polohy
@@ -66,7 +67,8 @@ mean(plat) # aritmeticky priemer ale nemam chybajuce hodnoty
 mean(data$mprij, na.rm = T) # chybajuce sa vynechaju a zrata sa statistika
 median(plat)
 mfv(plat) # modus
-quantile(plat)
+quantile(plat) # 5 hodnot
+fivenum(plat)
 quantile(plat, 0.1)
 
 # prikazy pre harmonicky a geometricky priemer

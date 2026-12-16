@@ -74,11 +74,14 @@ agostino.test(ai)
 wilcox.test(ai,mu=7.5)
 #' Phodnota>0.05, nezamietame $H_0$.
 #'
-#' Parovy test, data pred a po
+#' Sign test aj Wilcoxonov test mozno pouzit aj ako parovy test,
+#' data pred a po
 pred <- c(87,61,98,90,93,74,83,72,81,75,83)
 po <- c(50,45,79,90,88,65,52,79,84,61,52)
+boxplot(pred-po)
+SIGN.test(pred-po)
+#' Nezamietame $H_0$.
 agostino.test(pred-po)
-#' Nezamietame $H_0$
 wilcox.test(pred-po)
 #' Zamietame $H_0$
 #'

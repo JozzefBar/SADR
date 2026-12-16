@@ -38,7 +38,7 @@ pR2(logit1)
 #'
 #' (riadky 37-42 dopisane, na fotke neboli vidno)
 library(ResourceSelection)
-hl_test <- hoslem.test(churn$odchod,fitted(logit1))
+hl_test <- hoslem.test(churn$odchod,fitted(logit1),g=5)
 hl_test
 #' Tvar hypotezy $H_0\quad \{vhodny model\}$, kedze
 #' p-hodnota <0.05, model nie je vhodny
@@ -79,7 +79,7 @@ pairs(diab,col=diab$diabetes)
 #' negat, pozit.
 par(mfrow=c(2,4))
 lapply(1:8,function(i)
-  boxplot(diab[,i]))
+  boxplot(diab[,i]~diab$diabetes,main=names(diab)[i]))
 #' Korelacie
 library(corrplot)
 kk <- cor(diab[,1:8])
@@ -89,6 +89,7 @@ corrplot.mixed(kk,tl.pos="lt")
 #' Vytvorime trenovacie a testovacie data
 #'  nahodnym vyberom v pomere 70:30
 library(caret)
+set.seed(123)
 train_index <- createDataPartition(diab$diabetes,p=0.7,
                                    list=F)
 train_data <- diab[train_index,]
@@ -107,7 +108,7 @@ anova(model, model_step)
 #' model step je vhodnejsi
 anova(model_step)
 #' test vyhodnotime pomocou p value
-pchisq(322.42-202.04,df=4,lower.tail = F)
+pchisq(322.42-217.7,df=3,lower.tail = F)
 #' model_step je lepsi ako nulovy
 PseudoR2(model_step,which="all")
 PseudoR2(model,which="all")
@@ -117,7 +118,7 @@ pred_train <- fitted(model_step)
 #' realne ale prevod na 0,1
 y_numeric <- ifelse(train_data$diabetes=="pos",1,0)
 hoslem.test(y_numeric,pred_train)
-#' Tu konkretne nie dobra zhoda
+#' Tu konkretne p>0.18, dobra zhoda modelu a dat.
 #'
 #'# Chybova matica
 probs_test <- predict(model_step,newdata=test_data,
@@ -128,9 +129,53 @@ preds_test <- factor(preds_test,
                      levels=levels(test_data$diabetes))
 confusionMatrix(preds_test,test_data$diabetes,
                 positive="pos")
+#'# Interpretacia chybovej matice
+#'
+#' - Accuracy (0,8056): Model spravne klasifikoval 80,56 % vsetkych
+#'   pripadov (87 zo 108). S 95 % spolahlivostou sa skutocna presnost
+#'   pohybuje v intervale 71,83 % az 87,54 %.
+#' - No Information Rate - NIR (0,6667): Ak by sme nepouzili ziadny model
+#'   a vsetko tipovali ako najcastejsiu triedu (neg, ktora tvori 66,67 %
+#'   dat), mali by sme uspesnost 66,67 %.
+#' - P-Value [Acc > NIR] (0,001035): Kedze hodnota je vyrazne nizsia
+#'   ako 0,05, presnost modelu (80,56 %) je statisticky vyznamne lepsia nez
+#'   obycajne hadanie.
+#' - Sensitivity / Citlivost (0,6944): Model dokaze spravne zachytit 69,44 %
+#'   zo vsetkych realne pozitivnych pripadov (25 z 36). Zvysnych ~30,6 %
+#'   prehliadne.
+#' - Specificity / Specificita (0,8611): Model dokaze spravne vylucit
+#'   86,11 % zo vsetkych realne negativnych pripadov (62 zo 72).
+#' - Pos Pred Value / Precision (0,7143): Ak model oznaci pripad za
+#'   pozitivny, s pravdepodobnostou 71,43 % ma naozaj pravdu (25 z 35).
+#' - Neg Pred Value (0,8493): Ak model oznaci pripad za negativny, s
+#'   pravdepodobnostou 84,93 % je skutocne negativny (62 zo 73).
+#' - Prevalence (0,3333): Pozitivne pripady tvoria presne jednu tretinu
+#'   (33,33 %) celej vzorky.
+#' - Balanced Accuracy (0,7778): Priemer citlivosti a specificity (77,78 %),
+#'   ktory lepsie odraza vykon pri nevyvazenych triedach.
+#'
 #'# ROC krivka, AUC, Youdenov index
 library(pROC)
 roc_obj <- roc(test_data$diabetes,probs_test,
                levels=c("neg","pos"))
-auc(roc_obj)
+auc_hodnota <- auc(roc_obj)
+auc_hodnota
 #' Najdenie cut pointu optimalne
+naj_prah <- coords(roc_obj, "best",
+                   ret = c("threshold", "sensitivity",
+                           "specificity"))
+naj_prah
+#' Vykreslenie ROC krivky s vyznacenym optimalnym prahom a hodnotou AUC
+plot(roc_obj,
+     col = "#1f77b4",
+     lwd = 2.5,
+     main = paste0("ROC krivka (AUC = ", round(auc_hodnota, 3), ")"),
+     xlab = "Specificita (1 - False Positive Rate)",
+     ylab = "Senzitivita (True Positive Rate)")
+points(naj_prah$specificity, naj_prah$sensitivity, pch = 19, col = "red", cex = 1.5)
+text(naj_prah$specificity - 0.15, naj_prah$sensitivity - 0.05,
+     labels = paste0("Prah = ", round(naj_prah$threshold, 3)), col = "red")
+#' Nova matica zamen s optimalnym prahom
+preds_opt <- ifelse(probs_test > naj_prah$threshold, "pos", "neg")
+preds_opt <- factor(preds_opt, levels = levels(test_data$diabetes))
+confusionMatrix(preds_opt, test_data$diabetes, positive = "pos")

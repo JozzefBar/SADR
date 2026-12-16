@@ -67,7 +67,7 @@ hh <- t.test(x)$conf.int[2]
 library(plotrix)
 plotCI(1,mean(x),li=dd,ui=hh,main="IS pre strednu hodnotu")
 #' V praxi vsak chcem casto ratat IS pre rozne podmnoziny
-data <- readxl::read_xlsx("~/Sadr/cvicenia/data/data_vyuka.xlsx")
+data <- readxl::read_xlsx("data/data_vyuka.xlsx")
 new_data <- na.omit(data)
 #'# Rmisc
 #' IS pre podmnoziny dat
@@ -117,12 +117,12 @@ data <- c(2,2,3,4,5,11,3,12,15,21)
 shapiro.test(data)
 #' P hodnota <0.05, zamietam hypotezu o normalite dat 
 hist(data)
-moments:skewness(data)
+moments::skewness(data)
 set.seed(2026)
-resamble(data)#jedna
+resample(data)#jedna
 mean(data)
 mean(resample(data))
-boot_data <- do(10000*mean(resamble(data)))
+boot_data <- do(10000)*mean(resample(data))
 boot_data
 hist(boot_data$mean)
 confint(boot_data)

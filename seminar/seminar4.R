@@ -28,24 +28,26 @@ shapiro.test(cas)
 #' P hodnota = 0.74>0.05, nezamietame hypotezu o normalite dat
 #' Pozname disperziu, teda Z test kniznica DescTools
 library(DescTools)
-ZTest(cas,mu=58,sd_pop=3.8)
-ZTest(cas,mu=58,sd_pop=3.8)$p.value
+ZTest(cas,mu=55,sd_pop=3.8)
+ZTest(cas,mu=55,sd_pop=3.8)$p.value
 #' Rozhodnutie podla Pvalue=0.72>0,05, nezamietame $H_0$. Ano, klient
 #' strávi na stránke v priemere 55s
 #' kniznica broom, ktora umozni dat prehladnejsi vystup
-broom::tidy(ZTest(cas,mu=58,sd_pop=3.8))
+library(broom)
+broom::tidy(ZTest(cas,mu=55,sd_pop=3.8))
 #' Nová Hypoteza:
 #' Otazka v skutocnosti znela, ci zotrvaju na stranke aspon 58s.
-#' $$H_0 \quad \mu=58 \qquad \mu>58$$
+#' (dokazne bremeno je na alternative)
+#' $$H_0 \quad \mu=58 \qquad H_1 \quad \mu>58$$
 ZTest(cas, mu=58,alternative="g",sd_pop=3.8)
 #' Phodnota=0.99>0.05, nezamietame $H_0$, nie je pravda, ze zotrvaju
 #' viac ako 58 sekund
 #' Ak by sme testovali napriklad na hladine vyznamnosti
 #' $\alpha=0.1$, aj tak rozhodujeme : ak Phodnota >0.1, tak nezamietame nulovu hypotezu
 #' Test graficky, ten prvy test
-plot(function(x)dnorm(x,0,1),from=3, to=3, main = TeX("Text pre $\\mu$"),
+plot(function(x)dnorm(x,0,1),from=-3, to=3, main = TeX("Test pre $\\mu$"),
      ylab="hustota")
-q <- qnorm(0.975, 0.1)#kvantil normalneho rozdelenia, hranica
+q <- qnorm(0.975, 0, 1)#kvantil normalneho rozdelenia, hranica
 z <- -0.35#statistika z vystupu testu
 abline(v=z,col="blue")
 abline(v=q,col="red")
@@ -75,7 +77,8 @@ jablko <- c(499.2,496.8,502.1,498.5,501,503,500.7,
 shapiro.test(jablko)#normalne rozdelene, ak
 t.test(jablko,mu=500)# nemusim dat hladinu vyznamnosti
 #'Kedze $\alpha=0.1$ a Phodnota=0.09<0.1 zamietame H_0
-#' Ak by bola 0.05, .09>0:05 tak by sme nezamietali
+#' Ak by bola 0.05, .09>0.05 tak by sme nezamietali.
+#' Zvysili sme chybu prveho druhu na 10%.
 #' 
 #'# Zlozene alternativy
 #'
@@ -90,7 +93,7 @@ shapiro.test(baterie)#normalne rozdelene
 #' $$ H_O \quad \mu=13 \qquad H_1 \quad \mu<13$$
 t.test(baterie, mu=13,alternative="l")
 #' phodnota=0.97>0.05, nezamierame nulovu hypotezu,
-#' neprijimame alternativy, trva mu to viac, odhad strednej hodnoty je 14.8$
+#' neprijimame alternativy, trva mu to viac, odhad strednej hodnoty je 14.85
 #' 
 #' Vyrobca tvrdi, ze baterky do elekronickych pristrojov
 #' vydrzia aspon 19 hodin nepretrzitej prevádzky. Testujte,
@@ -113,7 +116,7 @@ t.test(baterie1,mu=19,alternative="l")#len ci dojde k sporu
 #' Priklad
 #' 
 #' Pizzeria ABC ma na letaku uveden, ze pizzu dovezu do 30 min. Casy dodavok su v datovom subore pizza.
-#' Testujte na hladine vyznamnosti $\aplha=0.05$. Vyslovte zaver 
+#' Testujte na hladine vyznamnosti $\alpha=0.05$. Vyslovte zaver 
 #' 
 pizza <- c(27,25,30,28,29,24,30,26,28,32,
            24,32,31,29,28,29,35,34,30,31,18,22)
@@ -132,13 +135,13 @@ t.test(pizza, mu=30, alternative="l")$p.value
 #'#testy pre disperziu normalneho rozdelenia
 #'
 #'V prvom priklade sme tvrdili, ze $\sigma=3.8$, datovy subor cas.
-#'Na hladine vyznamnosti $\aplha=0.05$ overte toto tvrdenie
+#'Na hladine vyznamnosti $\alpha=0.05$ overte toto tvrdenie
 #'
-#' $$H_0 \quad \sigma^2=3.8^2 \qquad H_1 \quad  \sigma^2 \neq 3.8^2
+#' $$H_0 \quad \sigma^2=3.8^2 \qquad H_1 \quad  \sigma^2 \neq 3.8^2$$
 #' Kniznica DescTool, EnvStats
 EnvStats::varTest(cas,sigma.squared = 3.8^2)
 EnvStats::varTest(cas,sigma.squared = 3.8^2)$p.value
-#'Nezamietame $H_0
+#'Nezamietame $H_0$. Tvrdenie je pravdive.
 #'
 #'Dvojvyberove testy
 #'
