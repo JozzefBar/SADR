@@ -17,6 +17,7 @@ HTML reports are not stored in the repository. Generate them from the `.R` files
 | 7 | Correlation measures from linear to parabolic dependence | `tasks/Barcak_zadanie_7.R` |
 | 8 | Regression model, residuals and influential points | `tasks/Barcak_zadanie_8.R` |
 | 9 | Customer churn prediction with logistic regression | `tasks/Barcak_zadanie_9.R` |
+| 10 | Medication errors questionnaire analysis | `tasks/Barcak_zadanie_10.R` |
 
 The assignment texts are in `tasks/ZadanieN.pdf`.
 
@@ -45,6 +46,7 @@ install.packages(c(
   "Rmisc", "EnvStats", "RColorBrewer", "ggpubr", "rstatix", "nortest",
   "tseries", "perm", "ggplot2", "energy", "minerva", "corrplot", "car",
   "mctest", "leaps", "performance", "see", "ggfortify", "randtests", "MASS",
-  "lmtest", "sandwich", "olsrr", "ResourceSelection", "caret", "pROC"
+  "lmtest", "sandwich", "olsrr", "ResourceSelection", "caret", "pROC",
+  "dunn.test", "vcd"
 ))
 ```
